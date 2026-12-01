@@ -1,0 +1,7 @@
+ID;name;type;description;capacity;price;amenities;active;externalRoomId
+11111111-1111-4111-8111-111111111111;Garden Standard;Standard;Không gian ấm cúng nhìn ra vườn với một giường đôi.;2;650000;Wi-Fi · Điều hòa · TV · Nước uống;true;
+22222222-2222-4222-8222-222222222222;City Deluxe;Deluxe;Phòng thoáng sáng với cửa sổ lớn và góc làm việc riêng.;2;950000;Wi-Fi · Bồn tắm · Bàn làm việc · Minibar;true;
+33333333-3333-4333-8333-333333333333;Family Retreat;Family;Hai giường đôi và không gian rộng rãi dành cho gia đình.;4;1400000;Wi-Fi · Hai giường đôi · Sofa · Minibar;true;
+44444444-4444-4444-8444-444444444444;Panorama Suite;Suite;Phòng suite có ban công riêng và khu vực tiếp khách.;3;2100000;Wi-Fi · Ban công · Bồn tắm · Phòng khách;true;
+55555555-5555-4555-8555-555555555555;Twin Comfort;Standard;Hai giường đơn thoải mái cho chuyến du lịch cùng bạn bè.;2;750000;Wi-Fi · Hai giường đơn · Điều hòa · TV;true;
+66666666-6666-4666-8666-666666666666;Grand Family;Family;Không gian nghỉ dưỡng cho nhóm đông người với ba giường đôi.;6;1850000;Wi-Fi · Ba giường đôi · Sofa · Bàn ăn;true;

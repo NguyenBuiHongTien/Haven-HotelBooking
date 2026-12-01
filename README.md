@@ -1,428 +1,176 @@
-<div align="center">
+<h1 align="center">Haven HotelBooking</h1>
 
-# Bookshop — SAP CAP Full-Stack Project
+<p align="center">A direct hotel booking website powered by SAP CAP and HotelManagement.</p>
 
-Bookshop management application built with the **SAP Cloud Application Programming Model (CAP)**,
-an **OData V4** backend, **SAP S/4HANA RAP** integration, and multiple frontend interfaces (**Fiori Elements + React**).
+<p align="center">
+  <img alt="Node.js 22.12+" src="https://img.shields.io/badge/Node.js-22.12%2B-339933?logo=node.js&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black">
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
+  <img alt="SAP CAP" src="https://img.shields.io/badge/SAP-CAP-0070F2?logo=sap&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white">
+</p>
 
-<br/>
-
-<img src="https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-<img src="https://img.shields.io/badge/SAP_CAP-CDS-0A6ED1?style=for-the-badge&logo=sap&logoColor=white" alt="SAP CAP" />
-<img src="https://img.shields.io/badge/OData-V4-0070F2?style=for-the-badge&logo=openapiinitiative&logoColor=white" alt="OData V4" />
-<img src="https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-<img src="https://img.shields.io/badge/Fiori_Elements-UI5-0A6ED1?style=for-the-badge&logo=sap&logoColor=white" alt="Fiori" />
-<img src="https://img.shields.io/badge/S%2F4HANA-RAP-1B4F72?style=for-the-badge&logo=sap&logoColor=white" alt="RAP" />
-<img src="https://img.shields.io/badge/SQLite-HANA-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="DB" />
-
-</div>
-
----
-
-## Table of Contents
+## Table of contents
 
 - [Overview](#overview)
-- [Demo Screenshots](#demo-screenshots)
-- [Key Features](#key-features)
-- [System Architecture](#system-architecture)
-- [Project Structure](#project-structure)
-- [Data Model](#data-model)
-- [API Services](#api-services)
-- [Frontend Applications](#frontend-applications)
-- [System Requirements](#system-requirements)
-- [Installation and Running](#installation-and-running)
-- [S/4HANA Connection Configuration](#s4hana-connection-configuration)
-- [Excel File Format](#excel-file-format)
-- [API Testing](#api-testing)
-- [Useful Scripts](#useful-scripts)
-- [Security Notes](#security-notes)
-- [Technologies](#technologies)
-
----
+- [Quick start](#quick-start)
+- [Screenshots](#screenshots)
+- [Main features](#main-features)
+- [Tech stack](#tech-stack)
+- [Repository layout](#repository-layout)
+- [Environment configuration](#environment-configuration)
+- [Main API](#main-api)
+- [Testing](#testing)
+- [Troubleshooting](#troubleshooting)
+- [Known limitations and roadmap](#known-limitations-and-roadmap)
+- [Project documentation](#project-documentation)
 
 ## Overview
 
-This project simulates a **Bookshop** system with two main roles:
+Haven is the guest-facing website for HotelManagement. Guests can find available rooms, compare prices and ratings, make a reservation, and manage an existing booking. The interface is in English and prices are in VND.
 
-| Role | Description | Interface |
-|--------|--------|-----------|
-| **Admin** | Manage books, authors, and genres; import/export Excel; synchronize data from SAP RAP | Fiori Elements (`adminserviceui`) |
-| **Customer** | Browse the catalog, search, and place orders (decrease stock) | React (`catalog`) or Fiori Elements (`project1`) |
+The React frontend calls the SAP CAP service at `/hotel`. CAP connects to HotelManagement at `/api/integrations/hotel-booking`. HotelManagement owns room inventory, availability, pricing, booking status, and cancellation eligibility. Haven uses local SQLite to persist booking recovery requests, hashed access keys, and links to confirmed reservations.
 
-The backend uses **SQLite** for local development and can be extended to SAP HANA or PostgreSQL for production deployments.
+## Quick start
 
----
+### Prerequisites
 
-## Demo Screenshots
+- Node.js **22.12 or newer** and npm.
+- A compatible HotelManagement backend with its booking integration enabled.
+- Docker with Compose if you run HotelManagement and MongoDB in containers.
 
-> Add screenshots to [`docs/images/`](docs/images/) and update the paths below before pushing to Git.
+### 1. Start HotelManagement
 
-### Admin UI — Book Management
+If you already have a running backend, use its base URL. For a local Docker setup, run the following from the **HotelManagement repository root** after configuring that project's environment.
 
-![Admin — Book list](docs/images/admin-books-list.png)
-*Books List Report with Upload Excel, Load from ABAP, and Export Excel actions.*
-
-![Admin — Author list](docs/images/admin-authors-list.png)
-*Authors List Report with Upload Excel, Load from ABAP, and Export Excel actions.*
-
-![Admin — Genre list](docs/images/admin-genres-list.png)
-*Genres List Report with Upload Excel, Load from ABAP, and Export Excel actions.*
-
-![Admin — Load from RAP](docs/images/admin-load-rap.png)
-*Synchronize books from SAP S/4HANA RAP (ZUI_BOOK).*
-
-### Catalog — Customer Interface (React)
-
-![Catalog — Book list](docs/images/catalog-home.png)
-*React catalog page with search, details, and ordering.*
-
-![Catalog — Place an order](docs/images/catalog-order.png)
-*Order form with real-time stock updates.*
-
-### Fiori Elements — Browse Books
-
-![Fiori — Browse Books](docs/images/fiori-browse-books.png)
-*Fiori Elements application reading data from CatalogService.*
-
-
-## Key Features
-
-### Administration (AdminService)
-
-- Full **CRUD** for `Authors`, `Books`, and `Genres` (with OData Draft support).
-- **Upload books from Excel** — bulk import with automatic creation of missing authors.
-- **Upload genres from Excel** — insert new genres or update the description of an existing genre with the same name.
-- **Export books to Excel** — export selected rows or the rows currently displayed in the table.
-- **Load from ABAP (RAP)** — retrieve books from the `ZUI_BOOK` OData service on SAP S/4HANA Cloud and insert them into the CAP database.
-- **Data validation**: price from 1–111, stock ≥ 0, and valid author and genre selections are required.
-
-### Catalog (CatalogService)
-
-- **Read the book list** (read-only) with author and genre names.
-- **Automatic discount**: books with `stock > 111` receive the `-- 11% discount!` suffix in their title.
-- **Place orders** (`submitOrder`): decrease stock and return a 409 error when inventory is insufficient.
-
-### External Integration
-
-- Connect to **SAP S/4HANA Cloud** through the `ZUI_BOOK` OData V4 service (RAP backend).
-- Use the **xlsx** library for Excel import/export.
-
----
-
-## System Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Frontend Layer                           │
-├──────────────────┬────────────────────┬─────────────────────────┤
-│  adminserviceui  │     project1       │       catalog           │
-│  (Fiori Elements)│  (Fiori Elements)  │   (React + Vite)        │
-│  Admin CRUD      │  Browse Books      │   Storefront + Order    │
-└────────┬─────────┴─────────┬──────────┴───────────┬─────────────┘
-         │                   │                      │
-         ▼                   ▼                      ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                     CAP Backend (Node.js)                       │
-├──────────────┬──────────────┬──────────────┬──────────────────────┤
-│ AdminService │CatalogService│ExportService│   UploadService     │
-│   /admin     │   /browse    │   /export    │     /upload         │
-└──────┬───────┴──────┬───────┴──────┬───────┴──────────┬─────────┘
-       │              │              │                  │
-       ▼              ▼              │                  │
-┌──────────────┐ ┌──────────────┐     │                  │
-│   SQLite     │ │   SQLite     │     │                  │
-│  (db.sqlite) │ │  (shared)    │     │                  │
-└──────────────┘ └──────────────┘     │                  │
-                                      │                  │
-       ┌──────────────────────────────┘                  │
-       ▼                                                 │
-┌──────────────────┐                                     │
-│  SAP S/4HANA     │◄── getBooksFromRAP ─────────────────┘
-│  ZUI_BOOK (RAP)  │     uploadBooksFromBase64
-└──────────────────┘     uploadGenresFromBase64
-                         exportBooksToExcel
+```powershell
+docker compose up -d --build backend
 ```
 
----
+HotelManagement normally listens on port `5000`. Rooms must have `isBookableOnline` enabled in HotelManagement to appear on Haven. Use a backend version that provides image URLs and reviews keyed by individual room IDs.
 
-## Project Structure
+### 2. Configure and start Haven
 
-```
-FPT/
-├── app/
-│   ├── adminserviceui/     # Fiori Elements — administration (Authors, Books, Genres)
-│   │   └── webapp/
-│   │       └── ext/          # Custom actions: Upload, Export, Load RAP
-│   ├── project1/             # Fiori Elements — browse books (CatalogService)
-│   ├── catalog/              # React storefront (Vite)
-│   └── services.cds          # Import annotations from the applications
-├── db/
-│   ├── schema.cds            # Domain model
-│   └── data/                 # CSV seed data
-├── srv/
-│   ├── admin-service.cds/js  # AdminService + getBooksFromRAP
-│   ├── cat-service.cds/js    # CatalogService + submitOrder
-│   ├── export-service.cds/js # Export Excel
-│   ├── upload-service.cds/js # Upload Excel (Books & Genres)
-│   ├── admin-contraints.cds  # Validation annotations
-│   └── external/             # ZUI_BOOK OData metadata from S/4HANA
-├── test/http/                # REST Client test files
-├── docs/images/              # README screenshots
-├── .cdsrc.json               # SQLite configuration (public)
-├── .cdsrc-private.json       # S/4HANA credentials (DO NOT commit)
-├── package.json
-└── README.md
+Run the following from the **Haven HotelBooking repository root**. Create `.env` from [.env.example](.env.example) only if it is missing, then set the integration URL and service key as described below.
+
+```powershell
+if (!(Test-Path -LiteralPath '.env')) { Copy-Item '.env.example' '.env' }
 ```
 
----
-
-## Data Model
-
-Namespace: `sap.capire.bookshop`
-
-| Entity | Description | Relationships |
-|--------|--------|---------|
-| **Books** | Books (title, descr, stock, price, currency) | → Authors, → Genres |
-| **Authors** | Authors | ← Books (1-n) |
-| **Genres** | Genres (CodeList, Integer ID) | Parent/children hierarchy |
-| **BooksFromRAP** | View/staging area for RAP data | — |
-
-The main entities inherit the `cuid` (UUID) and `managed` (createdAt, modifiedAt, ...) aspects.
-
----
-
-## API Services
-
-| Service | Path | Description |
-|---------|------|--------|
-| **AdminService** | `/admin` | CRUD Authors, Books, Genres |
-| | `POST /admin/getBooksFromRAP` | Synchronize books from SAP RAP |
-| **CatalogService** | `/browse` | Read Books (read-only) |
-| | `POST /browse/submitOrder` | Place an order and decrease stock |
-| **ExportService** | `/export` | `POST /export/exportBooksToExcel` |
-| **UploadService** | `/upload` | `uploadBooksFromBase64`, `uploadGenresFromBase64` |
-
-**Default base URL:** `http://localhost:4004`
-
-Examples:
-
-```http
-GET  http://localhost:4004/browse/Books
-GET  http://localhost:4004/admin/Books
-POST http://localhost:4004/browse/submitOrder
-     { "book": "<UUID>", "quantity": 2 }
+```powershell
+npm.cmd install
+npm.cmd run build:hotel
+npm.cmd start
 ```
 
----
+Open [Haven on port 4004](http://localhost:4004/). SAP CAP serves the application build and the booking API. Startup creates the SQLite integration table if needed and preserves existing data. The legacy `db:hotel` script initializes sample data and should be reserved for disposable databases.
 
-## Frontend Applications
+### 3. Develop the frontend with hot reload
 
-### 1. `adminserviceui` — Administration (Fiori Elements)
+Keep CAP running and execute this command in a second terminal.
 
-- **Template:** List Report / Object Page (SAP Fiori Elements)
-- **Service:** `AdminService` (`/admin`)
-- **Entities:** Authors, Books, Genres
-- **Custom actions on the Books List:**
-  - **Upload Excel** — import books from an `.xlsx` file
-  - **Load from ABAP** — call the `getBooksFromRAP` action
-  - **Export Excel** — export selected or displayed books
-- **Custom action on the Genres List:**
-  - **Upload Genre** — import or update genres
-
-Run separately:
-
-```bash
-npm run watch-adminserviceui
+```powershell
+npm.cmd run dev:hotel
 ```
 
-### 2. `project1` — Browse Books (Fiori Elements)
+Open [Vite on port 5173](http://localhost:5173/). Vite proxies `/hotel` to CAP on port `4004`. Run `npm.cmd run build:hotel` again to update the assets served by CAP.
 
-- **Service:** `CatalogService` (`/browse`)
-- Display the book list as a List Report / Object Page
+## Screenshots
 
-Run separately:
+### Room search
+![Haven room search and availability results](docs/screenshots/room-search.png)
 
-```bash
-npm run watch-project1
+### Room details
+![Room details with amenities, pricing, and guest comments](docs/screenshots/room-details.png)
+
+### Booking lookup
+![Find a booking using a phone number or booking credentials](docs/screenshots/booking-lookup-form.png)
+
+## Main features
+
+- **Room search.** Check availability by check-in date, check-out date, and guest count. Filter results by room type.
+- **Room details.** View photos, descriptions, amenities, capacity, nightly prices, and an estimated total for the selected stay. Room cards show the average rating for each individual room. **View room details** shows the public comment count and individual comments, with more comments loaded as needed.
+- **Online reservation.** Book one room for 1–30 nights and 1–10 guests, subject to room capacity. Check-in dates follow Vietnam time. A name and Vietnamese phone number are required. Email and notes are optional. HotelManagement confirms the final price, and payment is due at the hotel.
+- **Booking recovery.** When the result is uncertain, **Check booking status** retries the original request with the same idempotency key. This also works after reloading the page.
+- **Booking lookup.** Use a phone number for bookings saved in the current browser tab session. Use the booking reference and access key from another tab or device. The booking details show the guest, room, stay dates, total, and current status, and can be downloaded.
+- **Online cancellation.** HotelManagement determines whether cancellation is allowed. Online cancellation is available before the check-in date (Vietnam time) for eligible bookings without a paid invoice.
+
+## Tech stack
+
+- **Frontend** — React 19 and Vite 8.
+- **Backend** — Node.js, SAP CAP, CDS, and Express.
+- **Local persistence** — SQLite for booking recovery and lookup authorization.
+- **Upstream service** — Express and MongoDB in the separate HotelManagement project.
+- **Tests** — Node's built-in test runner and an HTTP mock for HotelManagement, with an optional MongoDB replica set integration suite.
+
+## Repository layout
+
+```text
+app/hotel/          React UI, Vite configuration, and public assets
+db/                 CDS data model and legacy sample files
+srv/                CAP service, booking handlers, and HotelManagement adapter
+scripts/            Startup, integration storage, and integration test scripts
+test/               Automated CAP tests
+docs/               API and booking integration documentation
+.codex/             Architecture, business rules, and verification workflows
 ```
 
-### 3. `catalog` — Storefront (React + Vite)
+## Environment configuration
 
-- Modern customer-facing catalog interface
-- Search by title, author, and genre
-- View details and place orders through the `submitOrder` action
+Set these variables in Haven's root `.env`. Configure the matching service key in HotelManagement as well.
 
-Run the development server (proxied to CAP):
+- `HOTEL_MANAGEMENT_URL` — Backend base URL, such as `http://localhost:5000`. CAP appends the integration API path.
+- `HOTEL_BOOKING_API_KEY` — Shared service key of at least 32 characters. Keep it on the server and out of Git and `VITE_*` variables.
+- `HOTEL_MANAGEMENT_TIMEOUT_MS` — Optional upstream request timeout in milliseconds. Defaults to `10000`.
 
-```bash
-cd app/catalog
-npm install
-npm run dev
+## Main API
+
+All paths below are relative to the Haven server. The booking and lookup payloads are defined in the [CDS service contract](srv/hotel-service.cds).
+
+- `GET /hotel/Rooms` — Online room catalog.
+- `GET /hotel/availableRooms(checkIn=...,checkOut=...,guests=...)` — Rooms available for the requested stay.
+- `GET /hotel/roomReviews(roomId='...',offset=0)` — Paginated public reviews for an individual room.
+- `POST /hotel/createBooking` — Create a booking or retry the same request.
+- `POST /hotel/lookupBooking` — Read the current booking with a reference and access key.
+- `POST /hotel/cancelBooking` — Request cancellation with the same lookup credentials.
+
+## Testing
+
+From the Haven repository root, run the CAP suite and build the frontend.
+
+```powershell
+npm.cmd run test:hotel
+npm.cmd run build:hotel
 ```
 
----
+The CAP suite uses in-memory SQLite and a mock HTTP upstream to cover availability, reviews, lookup authorization, cancellation, duplicate requests, and recovery after a lost response.
 
-## System Requirements
+For the end-to-end suite, install HotelManagement's backend dependencies and use a **test MongoDB replica set**. Use the example URL only if the local port points to that test instance.
 
-- **Node.js** ≥ 18 (LTS recommended)
-- **npm** ≥ 8
-- (Optional) An SAP S/4HANA Cloud account for the Load from RAP feature
-
----
-
-## Installation and Running
-
-### 1. Clone the repository
-
-```bash
-git clone <repository-url>
-cd FPT
+```powershell
+$env:MONGODB_TEST_URL='mongodb://localhost:27017/?directConnection=true'
+npm.cmd run test:integration
 ```
 
-### 2. Install dependencies
+The suite looks for HotelManagement at `../Hotel-Management-System-main/backend` by default. Override this location with `HOTEL_MANAGEMENT_BACKEND_PATH`. The suite creates an isolated MongoDB database with a `hotel_cap_test_...` name and uses in-memory SQLite.
 
-```bash
-npm install
-```
+## Troubleshooting
 
-### 3. Start the backend and Fiori apps
+- **Vite loads but requests fail.** Check that CAP is running on port `4004`.
+- **CAP cannot load rooms.** Check [HotelManagement health](http://localhost:5000/api/health), the backend base URL, and the shared key. Then try the [CAP room catalog](http://localhost:4004/hotel/Rooms).
+- **The catalog loads but availability returns no rooms.** Check the selected dates, guest count, room capacity, and online publication settings in HotelManagement.
+- **CAP serves an older page.** Rebuild the frontend with `npm.cmd run build:hotel`, or use Vite for live development.
 
-```bash
-cds watch
-```
+## Known limitations and roadmap
 
-Or:
+The current version supports one room per booking and payment at the hotel. Phone lookup is limited to the tab session. SMS OTP, automatic confirmation emails, booking changes, customer accounts, and online payments are outside the current implementation.
 
-```bash
-npm start
-```
+See the [project roadmap](.codex/roadmap.md) for planned work and verification priorities.
 
-The server runs at **http://localhost:4004**.
+## Project documentation
 
-### 4. Access the applications
-
-| Application | URL (when using `cds watch`) |
-|----------|----------------------------|
-| Admin UI | http://localhost:4004/adminserviceui/webapp/index.html |
-| Browse (Fiori) | http://localhost:4004/project1/webapp/index.html |
-| OData metadata | http://localhost:4004/$metadata |
-
-### 5. Run the React catalog (separate terminal)
-
-```bash
-cd app/catalog
-npm install
-npm run dev
-```
-
----
-
-## S/4HANA Connection Configuration
-
-The **Load from ABAP** feature requires a `.cdsrc-private.json` file, which is already gitignored. Create this file in the project root:
-
-```json
-{
-  "requires": {
-    "ZUI_BOOK": {
-      "kind": "odata",
-      "model": "srv/external/ZUI_BOOK",
-      "credentials": {
-        "url": "https://<your-s4hana-host>/sap/opu/odata4/sap/zui_book_o4/...",
-        "username": "<your-user>",
-        "password": "<your-password>",
-        "headers": {
-          "sap-client": "<client>"
-        }
-      }
-    }
-  }
-}
-```
-
-
-External OData metadata is located at `srv/external/ZUI_BOOK.xml`.
-
----
-
-## Excel File Format
-
-### Upload Books
-
-| Column | Required | Notes |
-|-----|----------|---------|
-| title / Title | Yes | Book title |
-| author / Author | Recommended | Created automatically if missing |
-| genre / Genre | Yes | Must exist in the Genres table |
-| descr / Description | No | Description |
-| stock / Stock | No | Defaults to 0 |
-| price / Price | No | Defaults to 0 |
-| currency / Currency | No | Defaults to USD |
-
-### Upload Genres
-
-| Column | Required | Notes |
-|-----|----------|---------|
-| name / Name / genre / Genre | Yes | Genre name |
-| descr / Description | No | Updated when the name already exists |
-
----
-
-## API Testing
-
-REST Client files are available in `test/http/`:
-
-- `AdminService.http` — CRUD Authors, Books, Genres
-- `CatalogService.http` — GET Books, Currencies
-- `requests.http` — combined requests
-
-Open them with the **REST Client** extension for VS Code or an equivalent tool.
-
----
-
-## Useful Scripts
-
-| Command | Description |
-|------|--------|
-| `npm start` | Start the CAP server (`cds-serve`) |
-| `cds watch` | Development mode with hot reload |
-| `npm run watch-adminserviceui` | Open the Admin Fiori app directly |
-| `npm run watch-project1` | Open the Browse Fiori app directly |
-| `cds deploy --to sqlite` | Deploy the schema and seed data to SQLite |
-
----
-
-## Security Notes
-
-- The `.cdsrc-private.json` file contains SAP credentials — **do not push it to Git**.
-- Local database files matching `*.sqlite` are also gitignored.
-- For production deployments, use a destination service / XSUAA instead of hardcoding passwords.
-
----
-
-## Technologies
-
-| Layer | Technology |
-|-------|-----------|
-| Backend | SAP CAP v9, Node.js |
-| Database | SQLite (`@cap-js/sqlite`) |
-| OData | OData V4 |
-| Fiori UI | SAPUI5, Fiori Elements (List Report / Object Page) |
-| Storefront | React 19, Vite 8 |
-| Excel | xlsx |
-| SAP Integration | SAP Cloud SDK, OData external service ZUI_BOOK |
-| Dev Tools | `@sap/cds-dk`, `cds-plugin-ui5` |
-
----
-
-## References
-
-- [SAP CAP Documentation](https://cap.cloud.sap/docs/)
-- [SAP Fiori Elements](https://ui5.sap.com/test-resources/sap/fe/core/fpmExplorer/index.html)
-- [SAP Cloud SDK for JavaScript](https://sap.github.io/cloud-sdk/docs/js/overview)
-
----
-
-## License
-
-Private project — for educational and internal use only.
+- [Integration contract and booking recovery](docs/HOTEL-INTEGRATION.md)
+- [Architecture](.codex/architecture.md)
+- [Booking rules](.codex/booking-rules.md)
+- [Verification workflow](.codex/workflows/verification.md)
+- [Repository instructions](AGENTS.md)

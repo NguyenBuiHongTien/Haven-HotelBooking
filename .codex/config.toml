@@ -1,0 +1,7 @@
+# Cấu hình dự án tối thiểu; không thay cấu hình cá nhân hoặc chính sách môi trường.
+# Chỉ có hiệu lực trên client hỗ trợ project config và khi dự án được tin cậy.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+# Không cố định model, thêm MCP/hook hoặc mở quyền sang repository HotelManagement.
+# Bí mật runtime nằm trong .env/biến môi trường, không nằm trong file này.

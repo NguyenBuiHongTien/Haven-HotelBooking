@@ -41,3 +41,10 @@ mta_archives/
 Thumbs.db
 Desktop.ini
 .idea/
+
+# Local booking screenshot containing guest information
+/docs/screenshots/booking-lookup.png
+
+# Developer-installed third-party design skills
+/.agents/skills/taste-skill/
+/.agents/skills/ui-ux-pro-max/
